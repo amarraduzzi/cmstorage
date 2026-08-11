@@ -1,0 +1,6 @@
+{
+  "name": "Coq Magic Storage",
+  "description": "B2B cold and dry storage rental service for restaurants in Rabat, Morocco by Coq Magic group.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
