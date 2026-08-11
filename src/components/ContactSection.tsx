@@ -171,47 +171,54 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialQuoteStat
               </div>
             </motion.a>
 
-            {/* Address Block */}
+            {/* 4. Accès & Emplacement Stratégique (Card 4 in family) */}
             <motion.div
-              className="p-5 sm:p-6 bg-[#F7F6F4] border border-gray-200/90 rounded-2xl space-y-4 mt-6 shadow-2xs"
+              className="p-4.5 sm:p-5 bg-[#F7F6F4] border border-gray-200/90 rounded-2xl space-y-3.5 shadow-2xs"
               initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.4, delay: shouldReduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
             >
+              {/* Top row: Icon + Heading + Address */}
               <div className="flex items-start gap-3.5">
                 <div className="w-11 h-11 bg-[#2E6E95] text-white rounded-xl flex items-center justify-center shrink-0 shadow-2xs">
                   <MapPin className="w-5 h-5" />
                 </div>
-                <div>
-                  <div className="text-sm font-bold text-[#1A1A1A]">{t.contact.addressHeader}</div>
-                  <div className="text-xs text-gray-600 mt-1 leading-relaxed">{t.contact.addressText}</div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                    {t.contact.addressHeader}
+                  </div>
+                  <div className="text-xs sm:text-sm text-gray-600 font-normal leading-relaxed mt-1">
+                    {t.contact.addressText}
+                  </div>
                 </div>
               </div>
 
-              {/* Drive times */}
-              <div className="pt-3 border-t border-gray-300/60">
-                <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">
+              {/* Drive times sub-row */}
+              <div className="pt-2.5 border-t border-gray-300/60">
+                <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">
                   {t.contact.driveTimesHeader}
                 </div>
-                <div className="flex flex-wrap gap-2 text-xs text-gray-700 font-medium">
-                  <span className="px-2.5 py-1 bg-white border border-gray-200/80 rounded-lg">{t.contact.driveHayRiad}</span>
-                  <span className="px-2.5 py-1 bg-white border border-gray-200/80 rounded-lg">{t.contact.driveAgdal}</span>
-                  <span className="px-2.5 py-1 bg-white border border-gray-200/80 rounded-lg">{t.contact.driveHassan}</span>
-                  <span className="px-2.5 py-1 bg-white border border-gray-200/80 rounded-lg">{t.contact.driveSale}</span>
+                <div className="flex flex-wrap gap-1.5 text-[11px] text-gray-700 font-medium">
+                  <span className="px-2 py-0.5 bg-white border border-gray-200/80 rounded-md shadow-2xs">{t.contact.driveHayRiad}</span>
+                  <span className="px-2 py-0.5 bg-white border border-gray-200/80 rounded-md shadow-2xs">{t.contact.driveAgdal}</span>
+                  <span className="px-2 py-0.5 bg-white border border-gray-200/80 rounded-md shadow-2xs">{t.contact.driveHassan}</span>
+                  <span className="px-2 py-0.5 bg-white border border-gray-200/80 rounded-md shadow-2xs">{t.contact.driveSale}</span>
                 </div>
               </div>
 
-              {/* Map Link */}
-              <a
-                href="https://maps.google.com/?q=Zone+Industrielle+Rabat+Avenue+Al+Majd"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D42A1F] hover:text-[#B01F16] pt-1"
-              >
-                <span>{t.contact.openMapsBtn}</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+              {/* Bottom link: Ouvrir dans Google Maps */}
+              <div className="pt-0.5">
+                <a
+                  href="https://maps.google.com/?q=Zone+Industrielle+Rabat+Avenue+Al+Majd"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D42A1F] hover:text-[#B01F16] transition-colors"
+                >
+                  <span>{t.contact.openMapsBtn}</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </motion.div>
 
           </div>

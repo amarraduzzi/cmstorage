@@ -20,6 +20,7 @@ export const SpaceCard: React.FC<SpaceCardProps> = ({
 }) => {
   const { t } = useLanguage();
   const shouldReduceMotion = useReducedMotion();
+  const isColdStorage = space.id === 'positive' || space.id === 'negative';
 
   // Get translated title & subtitle based on space id
   const getSpaceInfo = () => {
@@ -69,6 +70,23 @@ export const SpaceCard: React.FC<SpaceCardProps> = ({
         />
         {/* Subtle top inner shadow overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-gray-950/40 via-transparent to-transparent pointer-events-none" />
+
+        {/* Frost crystallization corner flicker - ONLY on cold-storage cards (Chambre Froide Positive & Négative) */}
+        {isColdStorage && !shouldReduceMotion && (
+          <motion.div
+            className="absolute inset-0 pointer-events-none z-10 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(224,242,254,0.35)_75%,rgba(186,230,253,0.65)_100%)] backdrop-blur-[1px]"
+            initial={{ opacity: 0 }}
+            whileInView={{
+              opacity: [0, 0.5, 0.15, 0.4, 0],
+            }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{
+              duration: 0.55,
+              delay: (index % 2) * 0.1 + 0.12,
+              ease: 'easeInOut',
+            }}
+          />
+        )}
       </div>
 
       {/* Content Area - Cohesive Card Body */}

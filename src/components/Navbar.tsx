@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Menu,
   X,
@@ -27,8 +28,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
+  const [mounted, setMounted] = useState(false);
   const { language, setLanguage, t } = useLanguage();
   const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -55,11 +61,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote }) => {
   useEffect(() => {
     if (mobileMenuOpen) {
       document.body.style.overflow = 'hidden';
+      document.body.style.touchAction = 'none';
     } else {
       document.body.style.overflow = '';
+      document.body.style.touchAction = '';
     }
     return () => {
       document.body.style.overflow = '';
+      document.body.style.touchAction = '';
     };
   }, [mobileMenuOpen]);
 
@@ -113,7 +122,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote }) => {
   };
 
   return (
-    <header
+    <>
+      <header
       id="main-header"
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
@@ -302,176 +312,182 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote }) => {
         </div>
       </div>
 
-      {/* Redesigned Mobile Menu Drawer Overlay */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            {/* Backdrop */}
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setMobileMenuOpen(false)}
-              className="absolute inset-0 bg-black/50 backdrop-blur-xs"
-            />
+    </header>
 
-            {/* Drawer Panel */}
-            <motion.div
-              initial={
-                shouldReduceMotion
-                  ? { opacity: 1 }
-                  : { opacity: 0, x: language === 'ar' ? '-100%' : '100%' }
-              }
-              animate={{ opacity: 1, x: 0 }}
-              exit={
-                shouldReduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, x: language === 'ar' ? '-100%' : '100%' }
-              }
-              transition={
-                shouldReduceMotion
-                  ? { duration: 0 }
-                  : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
-              }
-              className="absolute top-0 bottom-0 right-0 rtl:right-auto rtl:left-0 w-[88vw] max-w-sm bg-[#F7F6F4] border-l rtl:border-l-0 rtl:border-r border-gray-200/90 shadow-2xl flex flex-col justify-between p-5 sm:p-6 overflow-y-auto"
-            >
-              {/* Top Drawer Header with Brand & Restyled Close Button */}
-              <div>
-                <div className="flex items-center justify-between gap-3 pb-5 border-b border-gray-200/80 mb-5">
-                  <div className="flex items-center gap-2.5">
-                    <img
-                      src="https://i.ibb.co/pBGsFQV3/coqmagicstorage.webp"
-                      alt="Coq Magic Storage Logo"
-                      className="w-8 h-8 object-contain rounded-lg shrink-0"
-                      referrerPolicy="no-referrer"
-                    />
-                    <span className="font-extrabold text-base tracking-tight text-[#1A1A1A]">
-                      Coq Magic <span className="text-[#D42A1F]">Storage</span>
-                    </span>
+    {/* Mobile Menu Drawer Overlay via React Portal directly on document.body */}
+    {mounted &&
+      createPortal(
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <div className="fixed inset-0 top-0 left-0 right-0 bottom-0 w-screen h-screen h-[100dvh] z-[99999] lg:hidden">
+              {/* Backdrop */}
+              <motion.div
+                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => setMobileMenuOpen(false)}
+                className="absolute inset-0 bg-black/50 backdrop-blur-xs"
+              />
+
+              {/* Drawer Panel */}
+              <motion.div
+                initial={
+                  shouldReduceMotion
+                    ? { opacity: 1 }
+                    : { opacity: 0, x: language === 'ar' ? '-100%' : '100%' }
+                }
+                animate={{ opacity: 1, x: 0 }}
+                exit={
+                  shouldReduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, x: language === 'ar' ? '-100%' : '100%' }
+                }
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
+                }
+                className="absolute top-0 bottom-0 right-0 rtl:right-auto rtl:left-0 w-[88vw] max-w-sm sm:max-w-md bg-[#F7F6F4] h-full h-[100dvh] shadow-2xl flex flex-col justify-between p-5 sm:p-6 overflow-y-auto"
+              >
+                {/* Top Drawer Header with Brand & Restyled Close Button */}
+                <div>
+                  <div className="flex items-center justify-between gap-3 pb-5 border-b border-gray-200/80 mb-5">
+                    <div className="flex items-center gap-2.5">
+                      <img
+                        src="https://i.ibb.co/pBGsFQV3/coqmagicstorage.webp"
+                        alt="Coq Magic Storage Logo"
+                        className="w-8 h-8 object-contain rounded-lg shrink-0"
+                        referrerPolicy="no-referrer"
+                      />
+                      <span className="font-extrabold text-base tracking-tight text-[#1A1A1A]">
+                        Coq Magic <span className="text-[#D42A1F]">Storage</span>
+                      </span>
+                    </div>
+
+                    {/* Restyled Close Icon with Circular Background */}
+                    <button
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-10 h-10 rounded-full bg-gray-200/80 hover:bg-gray-300 text-[#1A1A1A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      aria-label="Close navigation menu"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
                   </div>
 
-                  {/* Restyled Close Icon with Circular Background */}
-                  <button
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="w-10 h-10 rounded-full bg-gray-200/80 hover:bg-gray-300 text-[#1A1A1A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                    aria-label="Close navigation menu"
+                  {/* Staggered Navigation Items */}
+                  <motion.nav
+                    variants={shouldReduceMotion ? {} : containerVariants}
+                    initial="hidden"
+                    animate="visible"
+                    className="divide-y divide-gray-200/80 border-y border-gray-200/80 mb-6 bg-white/60 rounded-2xl overflow-hidden border border-gray-200/60 shadow-2xs"
                   >
-                    <X className="w-5 h-5" />
-                  </button>
+                    {navItems.map((item) => {
+                      const IconComponent = item.icon;
+                      const isActive = activeSection === item.id;
+
+                      return (
+                        <motion.div key={item.id} variants={shouldReduceMotion ? {} : itemVariants}>
+                          <button
+                            onClick={() => scrollTo(item.id)}
+                            className={`w-full flex items-center gap-3.5 px-4 py-3.5 text-start transition-all cursor-pointer group ${
+                              isActive
+                                ? 'bg-white text-[#D42A1F] font-extrabold border-s-4 border-[#D42A1F] shadow-2xs'
+                                : 'text-gray-800 hover:bg-white/80 hover:text-[#1A1A1A] font-bold border-s-4 border-transparent'
+                            }`}
+                          >
+                            <IconComponent
+                              className={`w-5 h-5 shrink-0 transition-colors ${
+                                isActive
+                                  ? 'text-[#D42A1F]'
+                                  : 'text-gray-500 group-hover:text-[#1A1A1A]'
+                              }`}
+                            />
+                            <span className="text-sm tracking-tight">{item.label}</span>
+                          </button>
+                        </motion.div>
+                      );
+                    })}
+                  </motion.nav>
+
+                  {/* Language Switcher inside Mobile Menu */}
+                  <div className="p-3 bg-white/80 border border-gray-200/80 rounded-xl flex items-center justify-between mb-6 shadow-2xs">
+                    <div className="flex items-center gap-2 text-xs font-bold text-gray-600">
+                      <Globe className="w-4 h-4 text-gray-500" />
+                      <span>Langue / Language</span>
+                    </div>
+                    <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg border border-gray-200/70">
+                      <button
+                        onClick={() => handleLangChange('fr')}
+                        className={`px-2.5 py-1 text-xs font-bold rounded-md transition-colors cursor-pointer ${
+                          language === 'fr'
+                            ? 'bg-[#1A1A1A] text-white shadow-2xs'
+                            : 'text-gray-600 hover:text-gray-900'
+                        }`}
+                      >
+                        FR
+                      </button>
+                      <button
+                        onClick={() => handleLangChange('en')}
+                        className={`px-2.5 py-1 text-xs font-bold rounded-md transition-colors cursor-pointer ${
+                          language === 'en'
+                            ? 'bg-[#1A1A1A] text-white shadow-2xs'
+                            : 'text-gray-600 hover:text-gray-900'
+                        }`}
+                      >
+                        EN
+                      </button>
+                      <button
+                        onClick={() => handleLangChange('ar')}
+                        className={`px-2.5 py-1 text-xs font-bold rounded-md transition-colors cursor-pointer ${
+                          language === 'ar'
+                            ? 'bg-[#1A1A1A] text-white shadow-2xs'
+                            : 'text-gray-600 hover:text-gray-900'
+                        }`}
+                      >
+                        AR
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Staggered Navigation Items */}
-                <motion.nav
-                  variants={shouldReduceMotion ? {} : containerVariants}
+                {/* Bottom CTAs - WhatsApp (Outline/Ghost Style) + Devis Primary Button */}
+                <motion.div
+                  variants={shouldReduceMotion ? {} : ctaVariants}
                   initial="hidden"
                   animate="visible"
-                  className="divide-y divide-gray-200/80 border-y border-gray-200/80 mb-6 bg-white/60 rounded-2xl overflow-hidden border border-gray-200/60"
+                  className="pt-4 border-t border-gray-200/80 mt-auto space-y-3"
                 >
-                  {navItems.map((item) => {
-                    const IconComponent = item.icon;
-                    const isActive = activeSection === item.id;
+                  {/* WhatsApp Direct: Outline / Ghost style */}
+                  <a
+                    href="https://wa.me/212661000000?text=Bonjour,%20je%20souhaite%20des%20informations%20sur%20vos%20espaces%20de%20stockage%20Coq%20Magic%20Storage."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-xs sm:text-sm font-bold text-emerald-800 bg-white border border-emerald-500/80 hover:bg-emerald-50 hover:border-emerald-600 active:scale-[0.99] transition-all rounded-xl shadow-2xs cursor-pointer"
+                  >
+                    <MessageSquare className="w-4 h-4 text-emerald-600" />
+                    <span>{t.nav.whatsapp}</span>
+                  </a>
 
-                    return (
-                      <motion.div key={item.id} variants={shouldReduceMotion ? {} : itemVariants}>
-                        <button
-                          onClick={() => scrollTo(item.id)}
-                          className={`w-full flex items-center gap-3.5 px-4 py-3.5 text-start transition-all cursor-pointer group ${
-                            isActive
-                              ? 'bg-white text-[#D42A1F] font-extrabold border-s-4 border-[#D42A1F] shadow-2xs'
-                              : 'text-gray-800 hover:bg-white/80 hover:text-[#1A1A1A] font-bold border-s-4 border-transparent'
-                          }`}
-                        >
-                          <IconComponent
-                            className={`w-5 h-5 shrink-0 transition-colors ${
-                              isActive
-                                ? 'text-[#D42A1F]'
-                                : 'text-gray-500 group-hover:text-[#1A1A1A]'
-                            }`}
-                          />
-                          <span className="text-sm tracking-tight">{item.label}</span>
-                        </button>
-                      </motion.div>
-                    );
-                  })}
-                </motion.nav>
-
-                {/* Language Switcher inside Mobile Menu */}
-                <div className="p-3 bg-white/80 border border-gray-200/80 rounded-xl flex items-center justify-between mb-6 shadow-2xs">
-                  <div className="flex items-center gap-2 text-xs font-bold text-gray-600">
-                    <Globe className="w-4 h-4 text-gray-500" />
-                    <span>Langue / Language</span>
-                  </div>
-                  <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg border border-gray-200/70">
-                    <button
-                      onClick={() => handleLangChange('fr')}
-                      className={`px-2.5 py-1 text-xs font-bold rounded-md transition-colors cursor-pointer ${
-                        language === 'fr'
-                          ? 'bg-[#1A1A1A] text-white shadow-2xs'
-                          : 'text-gray-600 hover:text-gray-900'
-                      }`}
-                    >
-                      FR
-                    </button>
-                    <button
-                      onClick={() => handleLangChange('en')}
-                      className={`px-2.5 py-1 text-xs font-bold rounded-md transition-colors cursor-pointer ${
-                        language === 'en'
-                          ? 'bg-[#1A1A1A] text-white shadow-2xs'
-                          : 'text-gray-600 hover:text-gray-900'
-                      }`}
-                    >
-                      EN
-                    </button>
-                    <button
-                      onClick={() => handleLangChange('ar')}
-                      className={`px-2.5 py-1 text-xs font-bold rounded-md transition-colors cursor-pointer ${
-                        language === 'ar'
-                          ? 'bg-[#1A1A1A] text-white shadow-2xs'
-                          : 'text-gray-600 hover:text-gray-900'
-                      }`}
-                    >
-                      AR
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom CTAs - WhatsApp (Outline/Ghost Style) + Devis Primary Button */}
-              <motion.div
-                variants={shouldReduceMotion ? {} : ctaVariants}
-                initial="hidden"
-                animate="visible"
-                className="pt-4 border-t border-gray-200/80 mt-auto space-y-3"
-              >
-                {/* WhatsApp Direct: Outline / Ghost style */}
-                <a
-                  href="https://wa.me/212661000000?text=Bonjour,%20je%20souhaite%20des%20informations%20sur%20vos%20espaces%20de%20stockage%20Coq%20Magic%20Storage."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-xs sm:text-sm font-bold text-emerald-800 bg-white border border-emerald-500/80 hover:bg-emerald-50 hover:border-emerald-600 active:scale-[0.99] transition-all rounded-xl shadow-2xs cursor-pointer"
-                >
-                  <MessageSquare className="w-4 h-4 text-emerald-600" />
-                  <span>{t.nav.whatsapp}</span>
-                </a>
-
-                {/* Demander un devis: Solid red primary button */}
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenQuote();
-                  }}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-xs sm:text-sm font-extrabold text-white bg-[#D42A1F] hover:bg-[#B01F16] active:scale-[0.99] transition-all rounded-xl shadow-2xs cursor-pointer"
-                >
-                  <span>{t.nav.quoteBtn}</span>
-                  <ChevronRight className="w-4 h-4 rtl:rotate-180" />
-                </button>
+                  {/* Demander un devis: Solid red primary button */}
+                  <button
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenQuote();
+                    }}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-xs sm:text-sm font-extrabold text-white bg-[#D42A1F] hover:bg-[#B01F16] active:scale-[0.99] transition-all rounded-xl shadow-2xs cursor-pointer"
+                  >
+                    <span>{t.nav.quoteBtn}</span>
+                    <ChevronRight className="w-4 h-4 rtl:rotate-180" />
+                  </button>
+                </motion.div>
               </motion.div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-    </header>
+            </div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
+  </>
   );
 };
 
